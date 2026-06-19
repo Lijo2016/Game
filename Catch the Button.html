@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catch the Button – Timy game</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1e1e2f, #2c3e50);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 20px;
+      text-align: center;
+    }
+
+    .panel {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.08);
+      padding: 10px 15px;
+      border-radius: 10px;
+      min-width: 120px;
+      text-align: center;
+    }
+
+    #gameArea {
+      position: relative;
+      width: 90vw;
+      height: 60vh;
+      max-width: 900px;
+      max-height: 500px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(0,0,0,0.2);
+    }
+
+    #target {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      background: #ff4757;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: 0.1s;
+      box-shadow: 0 0 10px rgba(255,71,87,0.8);
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    /* GAME OVER SCREEN */
+    #gameOver {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .gameOverBox {
+      background: #222;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Catch the Button - Timy game</h1>
+    <p>Click the moving button as many times as possible in 30 seconds.</p>
+  </header>
+
+  <div class="panel">
+    <div class="card">Score: <span id="score">-</span></div>
+    <div class="card">Record: <span id="best">-</span></div>
+    <div class="card">Remaning: <span id="time">30</span> sec</div>
+  </div>
+
+  <div id="gameArea">
+    <div id="target"></div>
+  </div>
+
+  <button onclick="startGame()">Start</button>
+
+  <!-- GAME OVER SCREEN -->
+  <div id="gameOver">
+    <div class="gameOverBox">
+      <h2>Game Over</h2>
+      <p id="finalScore"></p>
+      <button onclick="closeGameOver()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const target = document.getElementById("target");
+    const scoreEl = document.getElementById("score");
+    const bestEl = document.getElementById("best");
+    const timeEl = document.getElementById("time");
+    const gameArea = document.getElementById("gameArea");
+    const gameOver = document.getElementById("gameOver");
+    const finalScore = document.getElementById("finalScore");
+
+    let score = 0;
+    let time = 30;
+    let timer;
+    let playing = false;
+
+    let best = localStorage.getItem("bestScore") || 0;
+    bestEl.textContent = best;
+
+    function randomPosition() {
+      const rect = gameArea.getBoundingClientRect();
+      const x = Math.random() * (rect.width - 60);
+      const y = Math.random() * (rect.height - 60);
+      target.style.left = x + "px";
+      target.style.top = y + "px";
+    }
+
+    function moveTarget() {
+      if (playing) randomPosition();
+    }
+
+    target.addEventListener("click", () => {
+      if (!playing) return;
+      score++;
+      scoreEl.textContent = score;
+      moveTarget();
+    });
+
+    function startGame() {
+      score = 0;
+      time = 30;
+      playing = true;
+
+      scoreEl.textContent = score;
+      timeEl.textContent = time;
+
+      gameOver.style.display = "none";
+
+      randomPosition();
+
+      clearInterval(timer);
+      timer = setInterval(() => {
+        time--;
+        timeEl.textContent = time;
+
+        if (time <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      playing = false;
+      clearInterval(timer);
+
+      if (score > best) {
+        best = score;
+        localStorage.setItem("bestScore", best);
+        bestEl.textContent = best;
+      }
+
+      finalScore.textContent = "Your score: " + score;
+      gameOver.style.display = "flex";
+    }
+
+    function closeGameOver() {
+      gameOver.style.display = "none";
+    }
+  </script>
+</body>
+</html>
